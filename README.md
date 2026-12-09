@@ -17,7 +17,7 @@ customer's own account and FortiCNAPP read them back over a cross-account role.
 | `aws_nat_gateway` + `aws_eip` | Outbound-only egress for the appliance |
 | `aws_vpc_endpoint` (S3, gateway) | S3 traffic stays off the NAT gateway |
 | `aws_iam_role` + instance profile + inline policy | Read access the scanner needs |
-| `aws_security_group` | Egress only; nothing is allowed in |
+| `aws_security_group` | Egress TCP 443 and UDP 123 only (Amazon DNS, instance metadata and Amazon Time Sync are not filtered by security groups); nothing is allowed in |
 | `aws_instance` | The scan engine appliance itself |
 
 The instance sits in the **private** subnet with no public IP by default.

@@ -349,13 +349,16 @@ resource "aws_iam_instance_profile" "scan_engine" {
 }
 
 # ---------------------------------------------------------------------------
-# Security group: outbound 443 only, no inbound.
+# Security group: outbound TCP 443 and UDP 123 only, no inbound.
 #
 # scan_engine initiates HTTPS/WSS connections to:
 #   - Fortinet control_service ALB (HTTPS API)
 #   - Fortinet API Gateway WebSocket endpoint (WSS)
 #   - Customer S3 buckets
 #   - Fortinet scan-results S3 bucket (via presigned URLs)
+# and syncs time over NTP (UDP 123).
+# Amazon DNS, instance metadata and Amazon Time Sync are not filtered by
+# security groups, so they need no rule.
 # scan_engine never accepts inbound connections.
 # ---------------------------------------------------------------------------
 
@@ -379,15 +382,19 @@ resource "aws_security_group" "scan_engine" {
     }
   }
 
-  # Allow ALL outbound for testing / debugging. The appliance needs at
-  # minimum: TCP 443 (HTTPS/WSS), UDP 53 + TCP 53 (DNS — AWS Resolver
-  # technically bypasses SG but explicit is clearer), UDP 123 (NTP).
-  # Production may tighten to a specific port list once stabilized.
   egress {
-    description = "All outbound (HTTPS/WSS, DNS, NTP, debug HTTP, etc.)"
-    from_port   = 0
-    to_port     = 0
-    protocol    = "-1"
+    description = "HTTPS/WSS"
+    from_port   = 443
+    to_port     = 443
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  egress {
+    description = "NTP"
+    from_port   = 123
+    to_port     = 123
+    protocol    = "udp"
     cidr_blocks = ["0.0.0.0/0"]
   }
 
