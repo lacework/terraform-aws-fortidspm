@@ -14,7 +14,7 @@ provider "aws" {
 
 module "lacework_aws_fortidspm_us_west_2" {
   source  = "lacework/fortidspm/aws"
-  version = "~> 0.5.0"
+  version = "~> 0.5.5"
 
   region                    = "us-west-2"
   global                    = true
