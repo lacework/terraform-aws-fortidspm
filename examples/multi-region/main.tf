@@ -18,7 +18,7 @@ provider "aws" {
 # region, and receives one activation token and one AMI per region.
 module "lacework_aws_fortidspm_us_west_2" {
   source  = "lacework/fortidspm/aws"
-  version = "~> 0.5.0"
+  version = "~> 0.5.5"
 
   region                    = "us-west-2"
   global                    = true
@@ -29,7 +29,7 @@ module "lacework_aws_fortidspm_us_west_2" {
 # Every other region reads its token and AMI from the global instance.
 module "lacework_aws_fortidspm_us_east_1" {
   source  = "lacework/fortidspm/aws"
-  version = "~> 0.5.0"
+  version = "~> 0.5.5"
 
   region                  = "us-east-1"
   global_module_reference = module.lacework_aws_fortidspm_us_west_2

@@ -17,7 +17,7 @@ customer's own account and FortiCNAPP read them back over a cross-account role.
 | `aws_nat_gateway` + `aws_eip` | Outbound-only egress for the appliance |
 | `aws_vpc_endpoint` (S3, gateway) | S3 traffic stays off the NAT gateway |
 | `aws_iam_role` + instance profile + inline policy | Read access the scanner needs |
-| `aws_security_group` | Egress only; nothing is allowed in |
+| `aws_security_group` | Egress TCP 443 and UDP 123 only (Amazon DNS, instance metadata and Amazon Time Sync are not filtered by security groups); nothing is allowed in |
 | `aws_instance` | The scan engine appliance itself |
 
 The instance sits in the **private** subnet with no public IP by default.
@@ -52,7 +52,7 @@ provider "aws" {
 
 module "lacework_aws_fortidspm_us_west_2" {
   source  = "lacework/fortidspm/aws"
-  version = "~> 0.5.0"
+  version = "~> 0.5.5"
 
   region                    = "us-west-2"
   global                    = true
@@ -62,7 +62,7 @@ module "lacework_aws_fortidspm_us_west_2" {
 
 module "lacework_aws_fortidspm_us_east_1" {
   source  = "lacework/fortidspm/aws"
-  version = "~> 0.5.0"
+  version = "~> 0.5.5"
 
   region                  = "us-east-1"
   global_module_reference = module.lacework_aws_fortidspm_us_west_2
@@ -143,6 +143,12 @@ running Terraform need `ec2:DescribeInstanceTypeOfferings`.
 credentials the first time it boots. If the instance is ever rebuilt, ask
 FortiDSPM for a fresh token — reusing the spent one leaves the appliance
 unregistered.
+
+**Upgrading from an earlier version.** A deployment made with an earlier
+version (tested from v0.5.1) is upgraded in place: set `version` to the new
+one, run `terraform init` and `terraform apply`. Only the scan engine security
+group changes, in place, to outbound TCP 443 and UDP 123; the instance is not
+replaced and the engine stays connected.
 
 ## License
 
